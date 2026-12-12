@@ -9,16 +9,19 @@
 # the same reason (TN3127): one certificate, one identifier, forever (inkwire/packaging/mac/signing.toml).
 #
 # The app registers its own background agent (SMAppService, Contents/Library/LaunchAgents) the first time it
-# is opened. Upgrades come from `brew upgrade` (auto_updates false); the postflight restarts the agent on the new
-# binary, waiting for a dictation being recorded to end, through a script /bin/sh reads from the bundle:
-# executing the app itself would show Gatekeeper's dialog mid-install on a fresh install (rehearsal, 2026-12-01).
+# is opened. Upgrades come from `brew upgrade` (auto_updates false). No install steps: Homebrew 7 runs them inside
+# its sandbox, where `open` cannot reach LaunchServices, and writes the carried approval only after them, so a
+# postflight could never start the new app (item 132, 2026-12-12). The running agent watches its own bundle instead:
+# once the new one is in place and approved, it asks the new app to hand over to its agent, make before break
+# (crates/mac/src/mac/app_bundle.rs, watch_bundle). Executing the app from brew would also show Gatekeeper's
+# dialog mid-install on a fresh install (rehearsal, 2026-12-01).
 # No `quit:` or `login_item:` directive: both send Apple events, which would ask the person running brew for
 # Automation consent. No `launchctl:` directive either: Homebrew runs it on every upgrade too, which would remove
 # the agent until the next login. After an uninstall the agent notices its app is gone and boots itself out of
 # launchd within two minutes (crates/mac/src/mac/app_bundle.rs, bundle_tick).
 cask "vanspeak" do
-  version "6.13.7"
-  sha256 "f85c25a75070ce8a8b794cd79be8a42a326e0e9135d77b035d7a3e6d4e8d239a"
+  version "6.13.8"
+  sha256 "873c077c344d916fe8d662a525494c180fb05facee46b514b194509e3930b39e"
 
   url "https://github.com/peaink/peaink/releases/download/v#{version}/vanspeak-#{version}-macos-arm64.zip"
   name "VanSpeak"
@@ -35,12 +38,6 @@ cask "vanspeak" do
   depends_on macos: :sonoma
 
   app "VanSpeak.app"
-
-  postflight_steps do
-    run "/bin/sh",
-        args:         ["{{appdir}}/VanSpeak.app/Contents/Resources/restart-agent.sh"],
-        must_succeed: false
-  end
 
   zap trash: [
     "~/Library/Application Support/dictation",
