@@ -20,8 +20,8 @@
 # the agent until the next login. After an uninstall the agent notices its app is gone and boots itself out of
 # launchd within two minutes (crates/mac/src/mac/app_bundle.rs, bundle_tick).
 cask "vanspeak" do
-  version "6.16.0"
-  sha256 "399dfcfd00a9c4068c21bb1910f64d4b37ad03f1cdc28bcaf0fc9b263b9bc9f4"
+  version "6.17.0"
+  sha256 "f8ddbeadb0dc88434aab2ac4cd6b62690b7f4b90fd2e6f6c36841aebfbeb52c2"
 
   url "https://github.com/peaink/peaink/releases/download/v#{version}/vanspeak-#{version}-macos-arm64.zip"
   name "VanSpeak"
